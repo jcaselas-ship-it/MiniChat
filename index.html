@@ -255,7 +255,7 @@ function anadir(m, guardar) {
 
 function cargarHistorial() {
   el.msgs.innerHTML = '';
-  try { JSON.parse(localStorage.getItem(histKey) || '[]').forEach(pintar); } catch (_) {}
+  try { JSON.parse(localStorage.getItem(histKey) || '[]').forEach(m => pintar(m)); } catch (_) {}
 }
 
 function sistema(s) {
@@ -396,7 +396,8 @@ function recibirArchivo(c, e, d) {
   const r = recibiendo.get(key); if (!r) return;
   if (d.t === 'fc') {
     const data = d.data;
-    if (!(data instanceof ArrayBuffer) || !Number.isInteger(d.k)) return;
+    // PeerJS entrega Uint8Array cuando el trozo pasa de 16 KB
+    if (!(data instanceof ArrayBuffer || ArrayBuffer.isView(data)) || !Number.isInteger(d.k)) return;
     r.parts[d.k] = data; r.got += data.byteLength;
     if (r.got > r.size) { recibiendo.delete(key); r.prog.textContent = 'Archivo no válido'; return; }
     r.prog.textContent = 'Recibiendo… ' + Math.round(r.got / r.size * 100) + ' %';
